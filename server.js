@@ -13,7 +13,7 @@ const publicDirectory = join(__dirname, 'public');
 const html = 'text/html; charset=utf-8';
 const routes = new Map([
   ['/', ['index.html', html]],
-  ['/services', ['services.html', html]],
+  ['/services/', ['services/index.html', html]],
   ['/services/digital-transformation', ['services/digital-transformation.html', html]],
   ['/services/distressed-projects-resolution', ['services/distressed-projects-resolution.html', html]],
   ['/services/change-management', ['services/change-management.html', html]],
@@ -119,6 +119,7 @@ const server = createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return sendJson(response, 405, 'Method not allowed.');
 
     const cleanPath = pathname === '/index.html' ? '/'
+      : pathname === '/services' || pathname === '/services.html' || pathname === '/services/index.html' ? '/services/'
       : pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1)
       : pathname.endsWith('.html') ? pathname.slice(0, -5)
       : pathname;

@@ -21,9 +21,8 @@ const contactForm = document.querySelector('#contact-form');
 
 if (contactForm) {
   const formStatus = document.querySelector('#form-status');
-  const submitButton = contactForm.querySelector('button[type="submit"]');
 
-  contactForm.addEventListener('submit', async (event) => {
+  contactForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const firstInvalid = [...contactForm.elements].find((field) => field.willValidate && !field.checkValidity());
     if (firstInvalid) {
@@ -33,25 +32,22 @@ if (contactForm) {
       return;
     }
 
-    submitButton.disabled = true;
-    formStatus.textContent = 'Sending your enquiry…';
-
-    try {
-      const response = await fetch(contactForm.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(contactForm)))
-      });
-      const result = await response.json();
-      formStatus.textContent = result.message;
-      if (response.ok) {
-        contactForm.reset();
-        contactForm.classList.remove('was-validated');
-      }
-    } catch {
-      formStatus.textContent = 'The enquiry could not be sent. Please try again, or email us directly.';
-    } finally {
-      submitButton.disabled = false;
-    }
+    const data = Object.fromEntries(new FormData(contactForm));
+    const subject = 'Website enquiry: ' + data.interest + ' (' + data.name + ')';
+    const body = [
+      'Name: ' + data.name,
+      'Company: ' + data.company,
+      'Designation: ' + data.designation,
+      'Email: ' + data.email,
+      'Phone: ' + (data.phone || 'Not given'),
+      'Area of interest: ' + data.interest,
+      '',
+      data.message,
+      '',
+      'Consent to be contacted about this enquiry: Yes'
+    ].join('\n');
+    window.location.href = 'mailto:anirvedadvisory@zohomail.in?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    formStatus.textContent = 'Your email app should now open with the enquiry filled in. Press send there to reach us. If nothing opens, email anirvedadvisory@zohomail.in directly.';
+    contactForm.classList.remove('was-validated');
   });
 }
